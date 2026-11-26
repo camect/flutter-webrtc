@@ -83,6 +83,8 @@ import org.webrtc.audio.AudioDeviceModule;
 import org.webrtc.audio.JavaAudioDeviceModule;
 import org.webrtc.video.CustomVideoDecoderFactory;
 import org.webrtc.video.CustomVideoEncoderFactory;
+import org.webrtc.SoftwareVideoDecoderFactory;
+import org.webrtc.VideoDecoderFactory;
 
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -391,9 +393,14 @@ public class MethodCallHandlerImpl implements MethodCallHandler, StateProvider {
     videoEncoderFactory = new CustomVideoEncoderFactory(eglContext, true, true);
     videoDecoderFactory = new CustomVideoDecoderFactory(eglContext);
 
+    final VideoDecoderFactory activeDecoderFactory = forceSWCodec
+            ? new SoftwareVideoDecoderFactory()
+            : videoDecoderFactory;
+    Log.i(TAG, "video decoder factory: " + (forceSWCodec ? "software (forced)" : "custom (HW + SW fallback)"));
+
     factoryBuilder
             .setVideoEncoderFactory(videoEncoderFactory)
-            .setVideoDecoderFactory(videoDecoderFactory);
+            .setVideoDecoderFactory(activeDecoderFactory);
 
     videoDecoderFactory.setForceSWCodec(forceSWCodec);
     videoDecoderFactory.setForceSWCodecList(forceSWCodecList);
